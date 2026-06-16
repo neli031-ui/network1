@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jaringan Komputer(Blue Box Edition)</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        body { margin: 0; overflow: hidden; font-family: sans-serif; }
+        #canvas-container { width: 100vw; height: 100vh; position: absolute; z-index: 1; }
+        .ui-layer { position: absolute; z-index: 10; pointer-events: none; }
+        .interactive { pointer-events: auto; }
+    </style>
+</head>
+<body class="bg-white text-slate-800">
+
+    <div id="canvas-container"></div>
+
+    <div class="ui-layer w-full h-full flex flex-col justify-between p-6">
+        
+        <header class="flex justify-between items-center bg-sky-50/95 backdrop-blur-md p-4 rounded-xl shadow-md border border-sky-200 interactive">
+            <div class="flex items-center space-x-3">
+                <span class="w-3 h-3 rounded-full bg-sky-500 animate-pulse"></span>
+                <h1 class="text-md font-bold tracking-wider text-sky-900">Mata Pelajaran : Informatika (Jaringan Komputer)</h1>
+            </div>
+            <div class="space-x-1 bg-white p-1 rounded-lg border border-sky-100">
+                <button onclick="bukaHalaman('tujuan')" class="nav-btn px-4 py-1.5 rounded-md text-xs font-semibold transition bg-sky-500 text-white shadow-sm font-bold" id="btn-tujuan">🎯 Tujuan</button>
+                <button onclick="bukaHalaman('materi')" class="nav-btn px-4 py-1.5 rounded-md text-xs font-semibold transition text-sky-700 hover:text-sky-900" id="btn-materi">📚 Lab & Materi</button>
+                <button onclick="bukaHalaman('evaluasi')" class="nav-btn px-4 py-1.5 rounded-md text-xs font-semibold transition text-sky-700 hover:text-sky-900" id="btn-evaluasi">📝 Tes Evaluasi</button>
+            </div>
+        </header>
+
+        <div class="flex justify-between items-center my-auto h-[70vh]">
+            
+            <main class="w-96 interactive">
+                
+                <div id="panel-tujuan" class="bg-sky-50/95 backdrop-blur-md p-6 rounded-2xl shadow-xl border border-sky-200 space-y-4">
+                    <div class="inline-block px-2.5 py-1 rounded-full bg-white border border-sky-200 text-[10px] uppercase font-bold tracking-widest text-sky-600">Modul Pembelajaran</div>
+                    <h2 class="text-lg font-extrabold text-sky-900">Tujuan Pembelajaran</h2>
+                    <p class="text-xs text-slate-600 leading-relaxed">Melalui laboratorium virtual berstruktur topologi bintang (Star) berbasis grafis 3D ini, Anda ditargetkan untuk menguasai kompetensi berikut:</p>
+                    <ul class="text-xs text-slate-700 space-y-2.5 list-none pl-1">
+                        <li class="flex items-start"><span class="text-sky-600 mr-2 font-bold">✔</span> Mengidentifikasi visual komponen Switch dan Node Client (PC).</li>
+                        <li class="flex items-start"><span class="text-sky-600 mr-2 font-bold">✔</span> Memahami alur kerja distribusi data pada jaringan Local Area Network (LAN).</li>
+                        <li class="flex items-start"><span class="text-sky-600 mr-2 font-bold">✔</span> Mendiagnosis status kegagalan atau keberhasilan transmisi link fisik jaringan.</li>
+                    </ul>
+                    <button onclick="bukaHalaman('materi')" class="w-full mt-2 py-2.5 bg-sky-500 hover:bg-sky-600 text-white rounded-xl text-xs font-bold transition shadow-md shadow-sky-500/20">Masuk Ruang Laboratorium ➔</button>
+                </div>
+
+                <div id="panel-materi" class="bg-sky-50/95 backdrop-blur-md p-6 rounded-2xl shadow-xl border border-sky-200 space-y-3 hidden">
+                    <h2 class="text-lg font-extrabold text-sky-900">Eksplorasi Perangkat</h2>
+                    <p class="text-xs text-slate-600">Silakan **arahkan pointer dan KLIK** langsung pada objek perangkat 3D di tengah layar untuk memunculkan detail fungsi teoritisnya.</p>
+                    
+                    <div class="p-3 bg-white rounded-xl border border-sky-200 text-[11px] text-slate-600">
+                        <span class="font-bold text-sky-600 block mb-1">ℹ️ Indikator Kabel LAN</span>
+                        Garis biru solid menggambarkan media transmisi (Kabel UTP) yang sukses mengalirkan sinyal (*Link Connected*).
+                    </div>
+                </div>
+
+                <div id="panel-evaluasi" class="bg-sky-50/95 backdrop-blur-md p-6 rounded-2xl shadow-xl border border-sky-200 space-y-4 hidden">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-lg font-extrabold text-sky-900">Tes Kompetensi</h2>
+                        <span id="quiz-progress" class="text-[10px] px-2 py-0.5 rounded bg-white text-sky-600 border border-sky-200 font-bold">Soal 1/2</span>
+                    </div>
+                    
+                    <div id="quiz-box" class="space-y-4">
+                        <p id="quiz-question" class="text-xs font-semibold text-slate-800 leading-relaxed bg-white p-3 rounded-xl border border-sky-100">Pertanyaan sedang dimuat...</p>
+                        <div id="quiz-options" class="space-y-2"></div>
+                        <div id="quiz-feedback" class="p-2.5 rounded-lg text-xs font-medium hidden"></div>
+                    </div>
+                </div>
+
+            </main>
+
+            <div id="pop-up-3d" class="w-80 bg-sky-50/95 backdrop-blur-md p-5 rounded-2xl shadow-xl border border-sky-300 mr-12 hidden interactive">
+                <div class="flex justify-between items-start">
+                    <h3 id="pop-up-title" class="text-sm font-bold text-sky-900">Nama Perangkat</h3>
+                    <button onclick="tutupPopUp()" class="text-sky-400 hover:text-sky-600 text-xs cursor-pointer bg-white p-1 rounded-md border border-sky-200">✕</button>
+                </div>
+                <hr class="border-sky-200 my-2">
+                <p id="pop-up-desc" class="text-xs text-slate-700 leading-relaxed">Deskripsi teknis materi perangkat.</p>
+            </div>
+
+        </div>
+
+        <footer class="flex justify-between items-center text-[10px] text-sky-700 bg-sky-50/95 p-3 rounded-lg border border-sky-200 shadow-sm interactive">
+            <div>Status Sistem: <span class="text-sky-600 font-bold">Simulator Online (Edisi Kotak Biru Muda)</span></div>
+            <div>Gunakan klik mouse pada objek untuk interaksi penuh</div>
+        </footer>
+    </div>
+
+    <script>
+        // --- 1. DATA MATERI PERANGKAT JARINGAN ---
+        const infoMateri = {
+            "Switch": {
+                title: "🎛️ Pusat Jaringan: Switch Jaringan",
+                desc: "Switch beroperasi pada **Layer 2 (Data Link)** dalam model referensi OSI. Komponen ini mengontrol distribusi frame data ke terminal tujuan secara spesifik menggunakan pemetaan **MAC Address**, sehingga mampu mengeliminasi tabrakan data (*collision domain*)."
+            },
+            "PC Client 1": {
+                title: "🖥️ Terminal Node: PC Client A",
+                desc: "Komputer ujung (*endpoint*) yang digunakan untuk memproses input dan output aktivitas jaringan. PC memiliki **Network Interface Card (NIC)** untuk mengubah format data digital menjadi sinyal listrik."
+            },
+            "PC Client 2": {
+                title: "🖥️ Terminal Node: PC Client B",
+                desc: "Node stasiun kerja kedua. Pada topologi jaringan bintang (Star), apabila jalur fisik kabel yang mengarah ke PC B ini putus, gangguan tersebut bersifat lokal dan **tidak mengganggu interaksi data antar komputer lainnya**."
+            },
+            "PC Client 3": {
+                title: "🖥️ Terminal Node: PC Client C",
+                desc: "Komputer ujung ketiga yang dikoneksikan menggunakan media kabel tembaga berpilin (UTP) dengan kepala konektor modular standar **RJ-45** untuk mengakses jaringan LAN."
+            }
+        };
+
+        // --- 2. DATA TES / EVALUASI JARINGAN ---
+        const soalTes = [
+            {
+                q: "Pada visualisasi topologi star yang ada di tengah lab, perangkat manakah yang mengelola alamat MAC untuk meneruskan paket data secara presisi hanya ke segmen tujuan?",
+                opt: ["Konektor RJ-45", "Switch Jaringan", "Kabel UTP Drop", "Network Interface Card"],
+                ans: 1,
+                feedback: "Benar! Switch membaca MAC Address tujuan untuk meneruskan data secara langsung ke komputer yang dituju tanpa membuang bandwidth."
+            },
+            {
+                q: "Jika kabel jaringan fisik yang menghubungkan PC Client A ke pusat tiba-tiba terputus, apa dampaknya terhadap lalu lintas pertukaran data antara PC Client B dan C?",
+                opt: ["Seluruh LAN akan ikut lumpuh total", "PC B dan PC C tetap dapat saling berkomunikasi dengan normal", "Kecepatan akses data PC B dan C menurun secara drastis", "Switch pusat akan mati secara otomatis"],
+                ans: 1,
+                feedback: "Tepat sekali! Keunggulan utama arsitektur bintang (Star) adalah kerusakan link pada satu komputer tidak merambat ke node lainnya."
+            }
+        ];
+
+        let indexSoalSekarang = 0;
+
+        // --- 3. LOGIKA INTERFACE SISTEM (NAVIGASI) ---
+        function bukaHalaman(namaTab) {
+            document.getElementById('panel-tujuan').classList.add('hidden');
+            document.getElementById('panel-materi').classList.add('hidden');
+            document.getElementById('panel-evaluasi').classList.add('hidden');
+            tutupPopUp();
+
+            document.querySelectorAll('.nav-btn').forEach(b => {
+                b.className = "nav-btn px-4 py-1.5 rounded-md text-xs font-semibold transition text-sky-700 hover:text-sky-900";
+            });
+
+            if(namaTab === 'tujuan') {
+                document.getElementById('panel-tujuan').classList.remove('hidden');
+                document.getElementById('btn-tujuan').className = "nav-btn px-4 py-1.5 rounded-md text-xs font-semibold transition bg-sky-500 text-white shadow-sm font-bold";
+            } else if(namaTab === 'materi') {
+                document.getElementById('panel-materi').classList.remove('hidden');
+                document.getElementById('btn-materi').className = "nav-btn px-4 py-1.5 rounded-md text-xs font-semibold transition bg-sky-500 text-white shadow-sm font-bold";
+            } else if(namaTab === 'evaluasi') {
+                document.getElementById('panel-evaluasi').classList.remove('hidden');
+                document.getElementById('btn-evaluasi').className = "nav-btn px-4 py-1.5 rounded-md text-xs font-semibold transition bg-sky-500 text-white shadow-sm font-bold";
+                indexSoalSekarang = 0;
+                muatSoalTes();
+            }
+        }
+
+        function tampilPopUp(namaObjek) {
+            const data = infoMateri[namaObjek];
+            if(!data) return;
+            document.getElementById('pop-up-title').innerHTML = data.title;
+            document.getElementById('pop-up-desc').innerHTML = data.desc;
+            document.getElementById('pop-up-3d').classList.remove('hidden');
+        }
+
+        function tutupPopUp() {
+            document.getElementById('pop-up-3d').classList.add('hidden');
+        }
+
+        function muatSoalTes() {
+            if(indexSoalSekarang >= soalTes.length) {
+                document.getElementById('quiz-box').innerHTML = `
+                    <div class="text-center py-4 space-y-2">
+                        <div class="text-3xl">🎉</div>
+                        <h4 class="text-sm font-bold text-sky-900">Evaluasi Selesai!</h4>
+                        <p class="text-[11px] text-slate-500">Hebat! Anda telah berhasil menuntaskan seluruh modul kuis uji kompetensi analisis topologi LAN.</p>
+                        <button onclick="bukaHalaman('tujuan')" class="mt-2 px-4 py-2 bg-white hover:bg-sky-100 text-xs text-sky-700 rounded-lg font-bold border border-sky-200 transition">Ulangi Modul</button>
+                    </div>`;
+                document.getElementById('quiz-progress').innerText = "Selesai";
+                return;
+            }
+
+            const data = soalTes[indexSoalSekarang];
+            document.getElementById('quiz-progress').innerText = `Soal ${indexSoalSekarang + 1}/${soalTes.length}`;
+            document.getElementById('quiz-question').innerText = data.q;
+            document.getElementById('quiz-feedback').classList.add('hidden');
+
+            const containerOpsi = document.getElementById('quiz-options');
+            containerOpsi.innerHTML = '';
+
+            data.opt.forEach((opsi, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-2.5 text-xs bg-white hover:bg-sky-100/50 rounded-xl border border-sky-100 transition interactive cursor-pointer text-slate-700 font-medium";
+                btn.innerText = `${String.fromCharCode(65 + idx)}. ${opsi}`;
+                btn.onclick = () => verifikasiJawaban(idx);
+                containerOpsi.appendChild(btn);
+            });
+        }
+
+        function verifikasiJawaban(pilihanUser) {
+            const data = soalTes[indexSoalSekarang];
+            const fb = document.getElementById('quiz-feedback');
+            fb.classList.remove('hidden');
+
+            if(pilihanUser === data.ans) {
+                fb.className = "p-2.5 rounded-lg text-xs font-medium bg-emerald-50 border border-emerald-200 text-emerald-700";
+                fb.innerHTML = `✨ Benar! ${data.feedback} <br><button onclick="lanjutSoal()" class="mt-2 text-[10px] bg-sky-500 text-white px-2 py-1 rounded font-bold uppercase tracking-wider cursor-pointer">Lanjut Soal ➔</button>`;
+            } else {
+                fb.className = "p-2.5 rounded-lg text-xs font-medium bg-rose-50 border border-rose-200 text-rose-700";
+                fb.innerText = "❌ Jawaban kurang tepat. Anda dapat mengulas objek laboratorium dengan mengkliknya kembali untuk mencari petunjuk.";
+            }
+        }
+
+        function lanjutSoal() {
+            indexSoalSekarang++;
+            muatSoalTes();
+        }
+
+        // --- 4. GRAPHICS ENGINE 3D (THREE.JS) ---
+        let scene, camera, renderer, raycaster, mouse;
+        let listObjekInteraktif = [];
+
+        function bangunLab3D() {
+            const wadah = document.getElementById('canvas-container');
+
+            // Inisialisasi Arena dengan background PUTIH murni
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xffffff);
+
+            // Pengaturan Kamera Proyeksi
+            camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(0, 6, 9.5);
+            camera.lookAt(0, 0, 0);
+
+            // Pengaturan Renderer Grafis WebGL
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            wadah.appendChild(renderer.domElement);
+
+            // Raycaster untuk pendeteksi klik mouse
+            raycaster = new THREE.Raycaster();
+            mouse = new THREE.Vector2();
+
+            // Tata Cahaya Studio (Terang dan Lembut)
+            const cahayaAmbient = new THREE.AmbientLight(0xffffff, 0.8);
+            scene.add(cahayaAmbient);
+            const cahayaArah = new THREE.DirectionalLight(0xffffff, 0.5);
+            cahayaArah.position.set(4, 10, 5);
+            scene.add(cahayaArah);
+
+            // Grid Lantai Laboratorium Minimalis (Abu-abu tipis)
+            const gridLantai = new THREE.GridHelper(16, 16, 0xe2e8f0, 0xf1f5f9);
+            gridLantai.position.y = -0.5;
+            scene.add(gridLantai);
+
+            // --- PEMBUATAN MODEL PERANGKAT JARINGAN 3D ---
+
+            // 1. Model Switch Pusat (Warna Biru Navy Tua untuk Kontras)
+            const geometriSwitch = new THREE.BoxGeometry(1.4, 0.3, 0.8);
+            const materialSwitch = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3 });
+            const meshSwitch = new THREE.Mesh(geometriSwitch, materialSwitch);
+            meshSwitch.position.set(0, 0, 0);
+            meshSwitch.userData = { namaUnit: "Switch" };
+            scene.add(meshSwitch);
+            listObjekInteraktif.push(meshSwitch);
+
+            // 2. Model PC Client (Warna Biru Sky Menyesuaikan UI)
+            const geometriPC = new THREE.BoxGeometry(0.7, 0.5, 0.25);
+            const materialPC = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.4 }); // Sky-500
+
+            const koordinatPC = [
+                new THREE.Vector3(-3, 0.1, -1), // PC Client 1
+                new THREE.Vector3(3, 0.1, -1),  // PC Client 2
+                new THREE.Vector3(0, 0.1, 2.5)  // PC Client 3
+            ];
+
+            koordinatPC.forEach((posisi, index) => {
+                const meshPC = new THREE.Mesh(geometriPC, materialPC);
+                meshPC.position.copy(posisi);
+                meshPC.userData = { namaUnit: `PC Client ${index + 1}` };
+                scene.add(meshPC);
+                listObjekInteraktif.push(meshPC);
+
+                // 3. Garis Jalur Kabel LAN Jaringan (Warna Biru Cerah)
+                const titikKabel = [new THREE.Vector3(0, 0, 0), posisi];
+                const geometriKabel = new THREE.BufferGeometry().setFromPoints(titikKabel);
+                const materialKabel = new THREE.LineBasicMaterial({ color: 0x0284c7, linewidth: 2 });
+                const meshKabel = new THREE.Line(geometriKabel, materialKabel);
+                scene.add(meshKabel);
+            });
+
+            // --- HANDLER DETEKSI KLIK MOUSE ---
+            window.addEventListener('click', (event) => {
+                mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+                mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+                raycaster.setFromCamera(mouse, camera);
+                const hasilTabrakan = raycaster.intersectObjects(listObjekInteraktif);
+
+                if (hasilTabrakan.length > 0) {
+                    const objekTerpilih = hasilTabrakan[0].object;
+                    tampilPopUp(objekTerpilih.userData.namaUnit);
+                }
+            });
+
+            // Loop Animasi Rotasi Halus Kamera
+            let rodaSudut = 0;
+            function loopAnimasi() {
+                requestAnimationFrame(loopAnimasi);
+
+                // Kamera berputar perlahan agar simulasi ruang laboratorium terasa dinamis
+                rodaSudut += 0.002;
+                camera.position.x = Math.sin(rodaSudut) * 8.5;
+                camera.position.z = Math.cos(rodaSudut) * 8.5;
+                camera.lookAt(0, 0, 0);
+
+                // Efek Denyut Transfer Data Ringan pada Switch
+                materialSwitch.emissive.setHex(Math.sin(Date.now() * 0.004) > 0 ? 0x0369a1 : 0x000000);
+
+                renderer.render(scene, camera);
+            }
+            loopAnimasi();
+
+            // Proteksi ukuran layar saat window browser di-resize
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+
+        window.onload = bangunLab3D;
+    </script>
+</body>
+</html>
